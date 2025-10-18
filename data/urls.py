@@ -1,0 +1,6 @@
+BASE_URL = "https://qa-scooter.praktikum-services.ru/api/v1"
+
+CREATE_COURIER = f"{BASE_URL}/courier"                       # POST /courier
+LOGIN_COURIER = f"{BASE_URL}/courier/login"                  # POST / courier/login
+CREATE_ORDER = f"{BASE_URL}/orders"                          # POST / orders
+GET_ORDERS = f"{BASE_URL}/orders"                            # GET / orders
