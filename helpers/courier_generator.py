@@ -1,7 +1,7 @@
 import requests
 import random
 import string
-
+from data.urls import CREATE_COURIER
 
 
 
@@ -24,7 +24,7 @@ def register_new_courier_and_return_login_password():
     }
 
 
-    response = requests.post('https://qa-scooter.praktikum-services.ru/api/v1/courier', data=payload)
+    response = requests.post(CREATE_COURIER, data=payload)
 
 
     if response.status_code == 201:

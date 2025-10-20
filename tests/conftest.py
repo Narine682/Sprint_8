@@ -3,9 +3,10 @@ import requests
 import allure
 from data.urls import CREATE_COURIER, LOGIN_COURIER
 from helpers.courier_generator import generate_random_string
+from helpers.couriers_api import login_courier
+
 
 @pytest.fixture
-@allure.step("Создание и удаления курьера перед тестом")
 def courier():
     login = generate_random_string(10)
     password = generate_random_string(10)
@@ -21,16 +22,12 @@ def courier():
         assert response.status_code in[201, 409], "Не удалось создать курьера"
 
     with allure.step("Авторизация курьера и получение ID"):
-        login_response = requests.post(LOGIN_COURIER,data={
-            "login": login,
-            "password": password
-            })
+        login_response = login_courier({"login": login, "password": password})
         courier_id = login_response.json().get("id")
         assert courier_id is not None,"ID курьера не найден"
     yield {
         "login": login,
-        "password": password
-        ,
+        "password": password,
         "id": courier_id
     }
 

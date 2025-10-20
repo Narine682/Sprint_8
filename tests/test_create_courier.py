@@ -3,6 +3,8 @@ import allure
 import pytest
 from data.urls import CREATE_COURIER
 from helpers.courier_generator import generate_random_string
+from data.courier_data import SUCCESS_MESSAGE, SAME_LOGIN_MESSAGE, MISSING_FIELD_MESSAGE, DEFAULT_PASSWORD, DEFAULT_FIRST_NAME
+
 
 @allure.feature("Создание курьера")
 class TestCreateCourier:
@@ -14,23 +16,38 @@ class TestCreateCourier:
             "password": generate_random_string(),
             "firstName": generate_random_string()
         }
-        response = requests.post(CREATE_COURIER, data=payload)
+        with allure.step("Отправляем POST-запрос на создание курьера"):
+            response = requests.post(CREATE_COURIER, data=payload)
+            allure.attach(str(payload), name="Payload", attachment_type=allure.attachment_type.JSON)
 
-        assert response.status_code == 201
-        assert response.json()["ok"] is True
+        with allure.step("Проверяем статус код ответа"):
+            assert response.status_code == 201
+
+        with allure.step("Проверяем, что ответ содержит ok=True"):
+            assert response.json()["ok"] is True
+
 
     @allure.title("Нельзя создать двух одинаковых курьеров")
     def test_create_same_courier_twice(self):
         login = generate_random_string()
         payload = {
+
             "login": login,
-            "password": "1234",
-            "firstName": "Leo"
+            "password": DEFAULT_PASSWORD,
+            "firstName": DEFAULT_FIRST_NAME
         }
-        requests.post(CREATE_COURIER,data=payload)
-        response = requests.post(CREATE_COURIER, data=payload)
-        assert response.status_code == 409
-        assert response.json()["message"] == "Этот логин уже используется. Попробуйте другой."
+        with allure.step("Создаем первого курьера"):
+            first_response = requests.post(CREATE_COURIER, data=payload)
+            allure.attach(str(payload), name="Первый payload", attachment_type=allure.attachment_type.JSON)
+            assert first_response.status_code == 201
+
+        with allure.step("Пробуем создать курьера с таким же логином"):
+            second_response = requests.post(CREATE_COURIER, data=payload)
+            allure.attach(str(payload), name="Второй payload", attachment_type=allure.attachment_type.JSON)
+
+        with allure.step("Проверяем, что статус код 409 и сообщение об ошибке корректное"):
+            assert second_response.status_code == 409
+            assert second_response.json()["message"] == SAME_LOGIN_MESSAGE
 
 
     @allure.title("Нельзя создать курьера без обязательных полей")
@@ -42,10 +59,14 @@ class TestCreateCourier:
             "firstName": generate_random_string(6)
         }
         payload.pop(missing_field)
-        response = requests.post(CREATE_COURIER, data=payload)
 
-        assert response.status_code == 400
-        assert response.json()["message"] == "Недостаточно данных для создания учетный записи"
+        with allure.step(f"Отправляем POST-запрос с пропущенным полем: {missing_field}"):
+            response = requests.post(CREATE_COURIER, data=payload)
+            allure.attach(str(payload), name="Payload", attachment_type=allure.attachment_type.JSON)
+
+        with allure.step("Проверяем, что статус код 400 и сообщение об ошибке корректное"):
+            assert response.status_code == 400
+            assert response.json()["message"] == MISSING_FIELD_MESSAGE
 
 
 
